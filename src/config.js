@@ -4,7 +4,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 module.exports = {
   ROOT_DIR,
-  PROFILE_DIR: path.join(ROOT_DIR, 'profiles', 'default'),
+  PROFILE_DIR: process.env.TAPSITE_PROFILE_DIR || path.join(ROOT_DIR, 'profiles', 'default'),
   OUTPUT_DIR: path.join(ROOT_DIR, 'output'),
   BROWSER_TYPE: 'chromium',
   VIEWPORT: { width: 1440, height: 900 },
