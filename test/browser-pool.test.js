@@ -21,6 +21,7 @@ function makeMockContext() {
     ]),
     addCookies: vi.fn().mockResolvedValue(undefined),
     route: vi.fn().mockResolvedValue(undefined),
+    routeWebSocket: vi.fn().mockResolvedValue(undefined),
     addInitScript: vi.fn().mockResolvedValue(undefined),
     close: vi.fn().mockResolvedValue(undefined),
   };

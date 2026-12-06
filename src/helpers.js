@@ -5,6 +5,7 @@ const { inspectPageV2 } = require('./inspector');
 const config = require('./config');
 const browser = require('./browser');
 const { isBlocked, AntiBot, STEALTH_INIT_SCRIPT, UNDETECTED_ARGS } = require('./anti-bot');
+const { installLanFilter, CONTEXT_OPTIONS } = require('./lan-filter');
 const { ProxyManager } = require('./proxy');
 // Lazy-loaded to allow test override via _setChromium
 let _chromium = null;
@@ -158,6 +159,13 @@ async function safeEvaluate(page, fn, arg, timeoutMs) {
   }
 }
 
+// The tier-3 browser's context, with the LAN filter (wow-friend/lan-filter).
+async function newTier3Context(browser) {
+  const context = await browser.newContext({ viewport: config.VIEWPORT, ...CONTEXT_OPTIONS });
+  await installLanFilter(context);
+  return context;
+}
+
 async function safeNavigate(page, url, opts = {}) {
   requireSafeUrl(url);
   const { waitUntil = 'networkidle', timeout = 30000, waitMs = 1000 } = opts;
@@ -175,7 +183,7 @@ async function safeNavigate(page, url, opts = {}) {
         const launchOpts = { headless: true, args: UNDETECTED_ARGS };
         if (proxyOpt) launchOpts.proxy = { server: proxyOpt.url, username: proxyOpt.username, password: proxyOpt.password };
         tmpBrowser = await getChromium().launch(launchOpts);
-        const tmpContext = await tmpBrowser.newContext({ viewport: config.VIEWPORT });
+        const tmpContext = await newTier3Context(tmpBrowser);
         navPage = await tmpContext.newPage();
         await navPage.addInitScript(STEALTH_INIT_SCRIPT);
       } else if (tier >= 2) {
@@ -226,4 +234,4 @@ async function safeNavigate(page, url, opts = {}) {
   return null;
 }
 
-module.exports = { navigateIfNeeded, requireSafeUrl, summarizeResult, indexPage, resolveElement, formatIndexResult, safeEvaluate, safeNavigate, _setChromium };
+module.exports = { navigateIfNeeded, requireSafeUrl, summarizeResult, indexPage, resolveElement, formatIndexResult, safeEvaluate, safeNavigate, newTier3Context, _setChromium };

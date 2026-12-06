@@ -2,6 +2,7 @@
 const { chromium: defaultChromium } = require('./stealth-setup');
 const config = require('./config');
 const fs = require('fs');
+const { installLanFilter, CONTEXT_OPTIONS } = require('./lan-filter');
 
 class BrowserPool {
   /**
@@ -56,19 +57,22 @@ class BrowserPool {
       userAgent: config.USER_AGENT,
       ignoreHTTPSErrors: false,
       acceptDownloads: false,
+      ...CONTEXT_OPTIONS,
     });
     // Override User-Agent at both HTTP and JS levels (persistent contexts may ignore the launch option)
     await this._primaryContext.route('**/*', (route) => {
       route.continue({ headers: { ...route.request().headers(), 'user-agent': config.USER_AGENT } });
     });
     await this._primaryContext.addInitScript(`Object.defineProperty(navigator, 'userAgent', { get: () => '${config.USER_AGENT}' })`);
+    // After the User-Agent route: the newest route runs first, and the filter hands allowed requests on.
+    await installLanFilter(this._primaryContext);
     const pages = this._primaryContext.pages();
     this._primaryPage = pages[0] || (await this._primaryContext.newPage());
 
     // Create pool slot contexts from the shared browser
     this._slots = [];
     for (let i = 0; i < this._poolSize; i++) {
-      const context = await this._browser.newContext({ userAgent: config.USER_AGENT });
+      const context = await this._newSlotContext();
       this._slots.push({ context, available: true });
     }
   }
@@ -189,8 +193,14 @@ class BrowserPool {
     const old = this._slots[index];
     try { await old.context.close(); } catch { /* ignore */ }
 
-    const context = await this._browser.newContext({ userAgent: config.USER_AGENT });
+    const context = await this._newSlotContext();
     this._slots[index] = { context, available: false };
+  }
+
+  async _newSlotContext() {
+    const context = await this._browser.newContext({ userAgent: config.USER_AGENT, ...CONTEXT_OPTIONS });
+    await installLanFilter(context);
+    return context;
   }
 
   // ── Auth State ───────────────────────────────────────────────────────────

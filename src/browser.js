@@ -1,4 +1,5 @@
 const { BrowserPool } = require('./browser-pool');
+const { installLanFilter, CONTEXT_OPTIONS } = require('./lan-filter');
 const config = require('./config');
 const fs = require('fs');
 
@@ -31,7 +32,9 @@ async function launchPersistent({ headless = false } = {}) {
     userAgent: config.USER_AGENT,
     ignoreHTTPSErrors: false,
     acceptDownloads: false,
+    ...CONTEXT_OPTIONS,
   });
+  await installLanFilter(ctx);
   return ctx;
 }
 

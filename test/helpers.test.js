@@ -169,6 +169,8 @@ describe('safeNavigate', () => {
     _setChromium({
       launch: vi.fn().mockResolvedValue({
         newContext: vi.fn().mockResolvedValue({
+          route: vi.fn().mockResolvedValue(undefined),
+          routeWebSocket: vi.fn().mockResolvedValue(undefined),
           newPage: vi.fn().mockResolvedValue({
             goto: vi.fn().mockResolvedValue({ status: () => 403 }),
             addInitScript: vi.fn().mockResolvedValue(undefined),
