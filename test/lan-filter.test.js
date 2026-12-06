@@ -79,7 +79,7 @@ describe('installLanFilter', () => {
     for (const [url, aborted] of [['http://10.0.0.1/', true], ['https://ok.example.com/', false]]) {
       const route = { request: () => ({ url: () => url }), abort: vi.fn(), fallback: vi.fn(), continue: vi.fn() };
       await handler(route);
-      expect(route.abort.mock.calls.length, url).toBe(aborted ? 1 : 0);
+      expect(route.abort.mock.calls, url).toEqual(aborted ? [['addressunreachable']] : []);
       expect(route.fallback.mock.calls.length, url).toBe(aborted ? 0 : 1);
       expect(route.continue).not.toHaveBeenCalled();
     }

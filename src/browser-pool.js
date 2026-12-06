@@ -3,6 +3,7 @@ const { chromium: defaultChromium } = require('./stealth-setup');
 const config = require('./config');
 const fs = require('fs');
 const { installLanFilter, CONTEXT_OPTIONS } = require('./lan-filter');
+const { browserLaunchOptions } = require('./lan-proxy');
 
 class BrowserPool {
   /**
@@ -44,21 +45,21 @@ class BrowserPool {
 
   async init() {
     // Launch shared browser
-    this._browser = await this._chromium.launch({
+    this._browser = await this._chromium.launch(await browserLaunchOptions({
       headless: this._headless,
       args: ['--disable-blink-features=AutomationControlled'],
-    });
+    }));
 
     // Launch persistent context for auth/session data
     fs.mkdirSync(config.PROFILE_DIR, { recursive: true });
-    this._primaryContext = await this._chromium.launchPersistentContext(config.PROFILE_DIR, {
+    this._primaryContext = await this._chromium.launchPersistentContext(config.PROFILE_DIR, await browserLaunchOptions({
       headless: this._headless,
       viewport: config.VIEWPORT,
       userAgent: config.USER_AGENT,
       ignoreHTTPSErrors: false,
       acceptDownloads: false,
       ...CONTEXT_OPTIONS,
-    });
+    }));
     // Override User-Agent at both HTTP and JS levels (persistent contexts may ignore the launch option)
     await this._primaryContext.route('**/*', (route) => {
       route.continue({ headers: { ...route.request().headers(), 'user-agent': config.USER_AGENT } });

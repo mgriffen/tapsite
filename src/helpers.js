@@ -6,6 +6,7 @@ const config = require('./config');
 const browser = require('./browser');
 const { isBlocked, AntiBot, STEALTH_INIT_SCRIPT, UNDETECTED_ARGS } = require('./anti-bot');
 const { installLanFilter, CONTEXT_OPTIONS } = require('./lan-filter');
+const { browserLaunchOptions } = require('./lan-proxy');
 const { ProxyManager } = require('./proxy');
 // Lazy-loaded to allow test override via _setChromium
 let _chromium = null;
@@ -159,6 +160,12 @@ async function safeEvaluate(page, fn, arg, timeoutMs) {
   }
 }
 
+// The tier-3 browser: undetected args, launched through the LAN-guard proxy like every other browser
+// (wow-friend/lan-filter; upstream proxies are refused, so TAPSITE_PROXIES rotation doesn't apply here).
+async function launchTier3Browser() {
+  return getChromium().launch(await browserLaunchOptions({ headless: true, args: UNDETECTED_ARGS }));
+}
+
 // The tier-3 browser's context, with the LAN filter (wow-friend/lan-filter).
 async function newTier3Context(browser) {
   const context = await browser.newContext({ viewport: config.VIEWPORT, ...CONTEXT_OPTIONS });
@@ -179,10 +186,7 @@ async function safeNavigate(page, url, opts = {}) {
     try {
       // Tier 3: launch separate browser with undetected args
       if (tier === 3) {
-        const proxyOpt = proxyManager.hasProxies ? proxyManager.next() : null;
-        const launchOpts = { headless: true, args: UNDETECTED_ARGS };
-        if (proxyOpt) launchOpts.proxy = { server: proxyOpt.url, username: proxyOpt.username, password: proxyOpt.password };
-        tmpBrowser = await getChromium().launch(launchOpts);
+        tmpBrowser = await launchTier3Browser();
         const tmpContext = await newTier3Context(tmpBrowser);
         navPage = await tmpContext.newPage();
         await navPage.addInitScript(STEALTH_INIT_SCRIPT);
@@ -234,4 +238,4 @@ async function safeNavigate(page, url, opts = {}) {
   return null;
 }
 
-module.exports = { navigateIfNeeded, requireSafeUrl, summarizeResult, indexPage, resolveElement, formatIndexResult, safeEvaluate, safeNavigate, newTier3Context, _setChromium };
+module.exports = { navigateIfNeeded, requireSafeUrl, summarizeResult, indexPage, resolveElement, formatIndexResult, safeEvaluate, safeNavigate, newTier3Context, launchTier3Browser, _setChromium };

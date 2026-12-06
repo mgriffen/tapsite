@@ -12,20 +12,7 @@ const CONTEXT_OPTIONS = { serviceWorkers: 'block' };
 const CACHE_MS = 60_000;
 const LOOKUP_TIMEOUT_MS = 5_000;
 
-const blocked = new net.BlockList();
-for (const [a, p] of [['0.0.0.0', 8], ['127.0.0.0', 8], ['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 16],
-  ['169.254.0.0', 16], ['100.64.0.0', 10]]) blocked.addSubnet(a, p, 'ipv4');
-for (const [a, p] of [['::', 128], ['::1', 128], ['fe80::', 10], ['fc00::', 7]]) blocked.addSubnet(a, p, 'ipv6');
-// Kept apart: a BlockList also matches plain IPv4 addresses against an IPv4-mapped IPv6 rule.
-const mapped = new net.BlockList();
-mapped.addSubnet('::ffff:0:0', 96, 'ipv6');
-
-function isBlockedAddress(addr) {
-  const family = net.isIP(addr);
-  if (!family) return true;
-  if (family === 6 && mapped.check(addr, 'ipv6')) return true;
-  return blocked.check(addr, family === 4 ? 'ipv4' : 'ipv6');
-}
+const { isBlockedAddress, normalizeHost, nameReason } = require('./lan-rules');
 
 function systemLookup(host) {
   return new Promise((resolve, reject) => {
@@ -50,13 +37,10 @@ async function resolveCached(host, lookup) {
 
 // Returns a refusal reason, or null when the host may be reached.
 async function blockReason(hostname, lookup = systemLookup) {
-  let host = String(hostname).toLowerCase();
-  if (host.startsWith('[') && host.endsWith(']')) host = host.slice(1, -1);
+  const host = normalizeHost(hostname);
   if (net.isIP(host)) return isBlockedAddress(host) ? `${host} is a local, private or tailnet address` : null;
-  host = host.replace(/\.$/, '');
-  if (!host.includes('.')) return `${host} has no dot`;
-  if (host === 'localhost' || host.endsWith('.localhost')) return `${host} is localhost`;
-  if (host === 'ts.net' || host.endsWith('.ts.net')) return `${host} is a tailnet name`;
+  const byName = nameReason(host);
+  if (byName) return byName;
   let addrs;
   try { addrs = await resolveCached(host, lookup); } catch { return `${host} does not resolve`; }
   if (!addrs.length) return `${host} does not resolve`;
@@ -80,7 +64,7 @@ async function urlBlockReason(url, lookup) {
 async function installLanFilter(context, { lookup = systemLookup } = {}) {
   await context.route('**/*', async (route) => {
     const reason = await urlBlockReason(route.request().url(), lookup).catch(() => 'filter error');
-    if (reason) return route.abort('blockedbyclient');
+    if (reason) return route.abort('addressunreachable');
     return route.fallback();
   });
   await context.routeWebSocket(/.*/, async (ws) => {

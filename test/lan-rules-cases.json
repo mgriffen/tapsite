@@ -1,0 +1,257 @@
+{
+ "about": "Shared LAN-guard rule cases (wow-friend Remediation Plan v4.3). Run by tapsite's lan-filter and lan-proxy suites and by wow-friend's net-guard suite; wow-friend keeps a byte-identical copy checked against the tapsite pin. dns maps a name to its addresses; a name not listed does not resolve.",
+ "cases": [
+  {
+   "url": "http://127.0.0.1:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://127.5.6.7:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://0.0.0.0:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://10.1.2.3:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://172.16.0.1:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://172.31.255.255:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://192.168.1.1:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://169.254.169.254:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://100.64.0.1:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://100.127.255.255:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://192.0.0.1:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://198.18.0.1:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://198.19.255.255:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://224.0.0.1:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://239.255.255.250:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://240.0.0.1:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://255.255.255.255:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://[::1]:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://[::]:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://[fe80::1]:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://[fd00::1]:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://[::ffff:7f00:1]:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://[::ffff:8.8.8.8]:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://127.1:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://0x7f.1:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://0177.0.0.1:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://2130706433:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://192.168.1:8080/x",
+   "blocked": true
+  },
+  {
+   "url": "http://172.32.0.1/",
+   "blocked": false
+  },
+  {
+   "url": "http://100.128.0.1/",
+   "blocked": false
+  },
+  {
+   "url": "http://11.0.0.1/",
+   "blocked": false
+  },
+  {
+   "url": "http://192.0.1.1/",
+   "blocked": false
+  },
+  {
+   "url": "http://198.20.0.1/",
+   "blocked": false
+  },
+  {
+   "url": "http://223.255.255.255/",
+   "blocked": false
+  },
+  {
+   "url": "http://93.184.215.14/",
+   "blocked": false
+  },
+  {
+   "url": "http://localhost/",
+   "dns": {
+    "localhost": [
+     "93.184.215.14"
+    ]
+   },
+   "blocked": true
+  },
+  {
+   "url": "http://app.localhost/",
+   "dns": {
+    "app.localhost": [
+     "93.184.215.14"
+    ]
+   },
+   "blocked": true
+  },
+  {
+   "url": "http://pc.tail1234.ts.net/",
+   "dns": {
+    "pc.tail1234.ts.net": [
+     "93.184.215.14"
+    ]
+   },
+   "blocked": true
+  },
+  {
+   "url": "http://ts.net/",
+   "dns": {
+    "ts.net": [
+     "93.184.215.14"
+    ]
+   },
+   "blocked": true
+  },
+  {
+   "url": "http://nas/",
+   "dns": {
+    "nas": [
+     "93.184.215.14"
+    ]
+   },
+   "blocked": true
+  },
+  {
+   "url": "http://NAS./",
+   "dns": {
+    "nas": [
+     "93.184.215.14"
+    ]
+   },
+   "blocked": true
+  },
+  {
+   "url": "https://rebind.example.com/",
+   "dns": {
+    "rebind.example.com": [
+     "192.168.1.5"
+    ]
+   },
+   "blocked": true
+  },
+  {
+   "url": "https://mixed.example.com/",
+   "dns": {
+    "mixed.example.com": [
+     "93.184.215.14",
+     "100.72.49.90"
+    ]
+   },
+   "blocked": true
+  },
+  {
+   "url": "https://multicast.example.com/",
+   "dns": {
+    "multicast.example.com": [
+     "224.0.0.5"
+    ]
+   },
+   "blocked": true
+  },
+  {
+   "url": "https://bench.example.com/",
+   "dns": {
+    "bench.example.com": [
+     "198.18.5.5"
+    ]
+   },
+   "blocked": true
+  },
+  {
+   "url": "https://www.wowhead.com/forever/item=929",
+   "dns": {
+    "www.wowhead.com": [
+     "93.184.215.14"
+    ]
+   },
+   "blocked": false
+  },
+  {
+   "url": "https://gone.example.com/",
+   "dns": {},
+   "blocked": true
+  },
+  {
+   "url": "https://empty.example.com/",
+   "dns": {
+    "empty.example.com": []
+   },
+   "blocked": true
+  }
+ ]
+}
