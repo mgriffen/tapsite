@@ -60,8 +60,10 @@
   },
   "overrides": {
     "brace-expansion": "5.0.12",
-    "@hono/node-server": "2.0.12",
-    "qs": "6.16.0",
-    "fast-uri": "3.1.8"
+    "@hono/node-server": "2.1.13",
+    "qs": "6.16.3",
+    "fast-uri": "3.1.9",
+    "body-parser": "2.4.0",
+    "cross-spawn": "7.1.2"
   }
 }
