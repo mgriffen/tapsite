@@ -20,9 +20,10 @@
     "start": "node src/server.js",
     "login": "node src/cli.js login",
     "inspect": "node src/cli.js inspect",
-    "prepublishOnly": "npm test",
+    "prepublishOnly": "npm run check:versions && npm test",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check:versions": "node scripts/check-version-sync.mjs"
   },
   "keywords": [
     "mcp",
