@@ -503,6 +503,30 @@ describe('extractStorageInBrowser', () => {
     const result = await page.evaluate(extractStorageInBrowser);
     expect(result.indexedDB.supported).toBe(true);
   });
+
+  // Cookie and storage values are credentials (session ids, CSRF tokens, JWTs).
+  // The result goes straight into the model's context, so no part of any value
+  // may appear in it, under any field name.
+  it('never returns cookie or storage values, in whole or in part', async () => {
+    const result = await page.evaluate(extractStorageInBrowser);
+    const out = JSON.stringify(result);
+    for (const secret of ['abc123def456', 'xyz789', 'example-token-not-real', 'Hello world draft', 'GA1.2.123456789']) {
+      expect(out).not.toContain(secret);
+      expect(out).not.toContain(secret.slice(0, 6));
+    }
+  });
+
+  it('still reports value lengths and types without the values', async () => {
+    const result = await page.evaluate(extractStorageInBrowser);
+    const session = result.cookies.items.find(c => c.name === 'session_id');
+    expect(session.valueLength).toBe('abc123def456'.length);
+    const token = result.localStorage.items.find(i => i.key === 'auth_token');
+    expect(token.valueLength).toBe('example-token-not-real'.length);
+    expect(token.inferredType).toBe('string');
+    for (const item of [...result.cookies.items, ...result.localStorage.items, ...result.sessionStorage.items]) {
+      expect(item).not.toHaveProperty('valuePreview');
+    }
+  });
 });
 
 describe('extractPwaInBrowser', () => {
