@@ -6,12 +6,12 @@
     "url": "https://github.com/mgriffen/tapsite",
     "source": "github"
   },
-  "version": "4.0.1",
+  "version": "5.2.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "tapsite",
-      "version": "4.0.1",
+      "version": "5.2.0",
       "transport": {
         "type": "stdio"
       }
